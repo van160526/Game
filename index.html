@@ -496,38 +496,186 @@
       box-shadow: 0 5px 0 #7a1e34;
     }
 
-    /* On narrow portrait phones, move controls neatly below the 16:9 canvas so nothing covers Duna/Boss */
-    @media (max-width: 620px) {
+    /* Portrait handheld layout (iPhone 14 & all phones): Top HUD above canvas, Dialog & Controls below canvas — 0% covered! */
+    @media (orientation: portrait) and (max-width: 620px) {
+      body {
+        padding: 0;
+        background: #232946;
+      }
+
+      .stage-wrap {
+        width: 100vw;
+        height: 100dvh;
+        max-width: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+        background: linear-gradient(180deg, #232946 0%, #2c3558 32%, #6e4a39 58%, #4a2f23 100%);
+      }
+
+      .viewport {
+        position: static;
+        width: 100%;
+        aspect-ratio: auto;
+        background: transparent;
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+
+      canvas {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        flex-shrink: 0;
+        border-top: 2px solid #1b1f33;
+        border-bottom: 3px solid #3b241a;
+      }
+
+      /* Move Top HUD cleanly ABOVE the canvas so nothing overlaps Duna, Boss, or sky */
+      .top-hud {
+        order: -1;
+        position: static;
+        width: 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 10px;
+        padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+        background: linear-gradient(180deg, #1d223a 0%, #2a3254 100%);
+        pointer-events: auto;
+      }
+
+      .player-hud {
+        order: 1;
+        flex: 1;
+        gap: 8px;
+      }
+
+      .right-hud {
+        order: 2;
+      }
+
+      .boss-hud {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+        padding-top: 2px;
+        gap: 4px;
+      }
+
+      .portrait-box {
+        width: 48px;
+        height: 48px;
+        border-width: 2.5px;
+      }
+
+      .hp-label {
+        font-size: 12px;
+        padding: 2px 8px;
+      }
+
+      .hp-bar-outer {
+        width: 126px;
+        height: 11px;
+      }
+
+      .boss-title {
+        font-size: 14px;
+      }
+
+      .boss-bar-outer {
+        height: 12px;
+      }
+
+      .year-pill {
+        font-size: 12px;
+        padding: 4px 9px;
+      }
+
+      .mute-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+      }
+
+      /* Bottom dialog + spacious handheld controls fill the lower area comfortably */
       .bottom-hud {
         position: static;
+        flex: 1;
         height: auto;
-        background: linear-gradient(180deg, #6e4a39 0%, #523629 100%);
-        padding: 12px 12px 14px;
+        background: linear-gradient(180deg, #6e4a39 0%, #4b3024 100%);
+        padding: 12px 14px max(18px, env(safe-area-inset-bottom));
         flex-wrap: wrap;
-        gap: 10px;
+        align-content: space-between;
+        align-items: center;
+        gap: 12px 10px;
       }
+
       .dialog-box {
         order: -1;
         flex-basis: 100%;
-        min-height: 54px;
-        font-size: 13.5px;
-        padding: 8px 14px;
+        max-width: none;
+        min-height: 62px;
+        font-size: 14px;
+        line-height: 1.4;
+        padding: 10px 14px;
       }
+
       .move-pad {
-        gap: 8px;
+        gap: 10px;
       }
+
       .move-btn {
-        width: 70px;
-        height: 70px;
+        width: 74px;
+        height: 74px;
+        font-size: 28px;
+        border-radius: 18px;
+      }
+
+      .right-actions {
+        gap: 10px;
+      }
+
+      .jump-btn {
+        width: 64px;
+        height: 64px;
+        font-size: 18px;
+      }
+
+      .sword-btn {
+        width: 88px;
+        height: 88px;
+      }
+
+      /* Full-screen Start & Victory overlays in portrait so text never clips */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 25;
+        padding: max(24px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+        gap: 14px;
+      }
+
+      .overlay-portrait {
+        width: 96px;
+        height: 96px;
+      }
+
+      .overlay-title {
         font-size: 28px;
       }
-      .jump-btn {
-        width: 60px;
-        height: 60px;
+
+      .overlay-desc {
+        font-size: 15.5px;
+        line-height: 1.55;
       }
-      .sword-btn {
-        width: 84px;
-        height: 84px;
+
+      .cta-btn {
+        padding: 12px 34px;
+        font-size: 16px;
       }
     }
 
@@ -729,11 +877,7 @@
       padding: 0 2px;
     }
 
-    @media (orientation: portrait) and (max-width: 620px) {
-      .rotate-tip:not(.is-dismissed) {
-        display: flex;
-      }
-    }
+    /* Portrait mode is now fully optimized with zero obstruction, so no rotate nag banner needed */
   </style>
 </head>
 <body>
