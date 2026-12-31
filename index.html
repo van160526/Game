@@ -902,11 +902,69 @@
       const sfxHurt = () => beep(165, 0.14, "sawtooth", 0.05, 80);
       const sfxJump = () => beep(320, 0.1, "triangle", 0.045, 620);
       const sfxHeal = () => { beep(523, 0.07, "triangle", 0.05); setTimeout(() => beep(784, 0.12, "triangle", 0.05), 75); };
+      const sfxCrit = () => { beep(440, 0.05, "square", 0.05, 660); setTimeout(() => beep(880, 0.09, "triangle", 0.055, 1046), 45); };
+      const sfxRage = () => [220, 196, 262, 330].forEach((f, i) => setTimeout(() => beep(f, 0.1, "sawtooth", 0.045, f * 0.85), i * 70));
       const sfxWin = () => [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.16, "triangle", 0.055), i * 100));
+
+      // Gentle 8-bit chiptune BGM sequencer (Web Audio API, no external files)
+      const BGM_FIGHT = [
+        523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+        523.25, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25, 0,
+        698.46, 880.00, 783.99, 659.25, 587.33, 659.25, 783.99, 587.33,
+        523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0
+      ];
+      const BGM_BASS = [
+        130.81, 0, 196.00, 0, 174.61, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 146.83, 0, 196.00, 0,
+        174.61, 0, 130.81, 0, 146.83, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 196.00, 130.81, 0
+      ];
+      const BGM_WIN = [
+        523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 880.00, 0,
+        698.46, 880.00, 783.99, 659.25, 587.33, 659.25, 523.25, 0
+      ];
+      let bgmStep = 0;
+      let bgmTimer = null;
+      function scheduleBgmTick() {
+        if (!soundOn || document.hidden || phase === "title") return;
+        const a = audio();
+        if (!a) return;
+        const isWin = phase === "gate" || phase === "win";
+        const notes = isWin ? BGM_WIN : BGM_FIGHT;
+        const note = notes[bgmStep % notes.length];
+        const bass = isWin ? 0 : BGM_BASS[bgmStep % BGM_BASS.length];
+        const stepMs = isWin ? 240 : (boss.phase2 ? 155 : 185);
+        if (note > 0) {
+          beep(note, (stepMs / 1000) * 0.78, isWin ? "triangle" : "square", isWin ? 0.022 : 0.016);
+        }
+        if (bass > 0) {
+          beep(bass, (stepMs / 1000) * 0.85, "triangle", 0.022);
+        }
+        bgmStep = (bgmStep + 1) % 32;
+        bgmTimer = setTimeout(scheduleBgmTick, stepMs);
+      }
+      function startBgm() {
+        stopBgm();
+        if (!soundOn || phase === "title") return;
+        bgmStep = 0;
+        bgmTimer = setTimeout(scheduleBgmTick, 120);
+      }
+      function stopBgm() {
+        if (bgmTimer !== null) {
+          clearTimeout(bgmTimer);
+          bgmTimer = null;
+        }
+      }
 
       muteBtn.addEventListener("click", () => {
         soundOn = !soundOn;
         muteBtn.textContent = soundOn ? "🔊" : "🔇";
+        if (soundOn && phase !== "title") startBgm();
+        else stopBgm();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopBgm();
+        else if (soundOn && phase !== "title") startBgm();
       });
 
       function setDialog(html) {
@@ -917,6 +975,9 @@
       let phase = "title";
       let frame = 0;
       let screenShake = 0;
+      let hitstop = 0;
+      let gateDelay = 0;
+      let gateReveal = 0;
 
       const player = {
         x: 270,
@@ -940,7 +1001,11 @@
         hurtTimer: 0,
         dir: -1,
         shootTimer: 78,
-        alive: true
+        alive: true,
+        phase2: false,
+        rageTimer: 0,
+        lowHpDialog: false,
+        attackCount: 0
       };
 
       const input = { left: false, right: false, down: false };
@@ -1008,6 +1073,14 @@
         boss.dir = -1;
         boss.shootTimer = 68;
         boss.alive = true;
+        boss.phase2 = false;
+        boss.rageTimer = 0;
+        boss.lowHpDialog = false;
+        boss.attackCount = 0;
+
+        hitstop = 0;
+        gateDelay = 0;
+        gateReveal = 0;
 
         slashes = [];
         hazards = [];
@@ -1020,6 +1093,7 @@
         bossHud.classList.remove("is-hidden");
         setDialog(`Defeat all the bad luck<br/>and welcome a lucky 2027! <span class="heart">♥</span>`);
         updateHud();
+        startBgm();
       }
 
       function doJump() {
@@ -1049,14 +1123,19 @@
             aimVy = (dy / dist) * 11.5;
           }
         }
+        const closeBoost = boss.alive && Math.abs(boss.x - player.x) < 300;
+        const airBoost = player.y < GROUND_Y - 18;
+        const isCrit = closeBoost || airBoost;
         slashes.push({
           x: player.x + dir * 72,
           y: player.y - 84,
-          vx: dir * 12.2,
+          vx: dir * (isCrit ? 13.4 : 12.2),
           vy: aimVy,
           life: 60,
-          rot: 0
+          rot: 0,
+          crit: isCrit
         });
+        spawnBurst(player.x + dir * 64, player.y - 84, isCrit ? ["#fff6cc", "#ffd859", "#ff99ac"] : ["#ffd859", "#ffffff"], isCrit ? 7 : 4, 2.6);
       }
 
       function hurtPlayer(dmg = 12) {
@@ -1082,9 +1161,13 @@
         boss.alive = false;
         hazards = [];
         phase = "gate";
+        hitstop = 10;
+        gateDelay = 54; // ~0.9s reveal delay so player sees 2027 gate pop in cleanly
+        gateReveal = 0;
         bossHud.classList.add("is-hidden");
         screenShake = 16;
         sfxWin();
+        startBgm();
         spawnBurst(boss.x, boss.y, ["#ffd859", "#ff99ac", "#72efdd", "#ffffff"], 54, 7.5);
         spawnBurst(gateX, GROUND_Y - 120, ["#ffd859", "#ffb3c6", "#ffffff"], 32, 5.5);
         spawnPetals(28);
@@ -1104,6 +1187,10 @@
       function update() {
         frame++;
         if (screenShake > 0) screenShake--;
+        if (hitstop > 0) {
+          hitstop--;
+          return;
+        }
 
         if (phase === "fight" || phase === "gate") {
           const speed = 5.4;
@@ -1131,9 +1218,13 @@
           player.x = Math.max(76, Math.min(W - 76, player.x));
 
           // Jump physics
+          const wasInAir = player.y < GROUND_Y - 1;
           player.vy += 0.68;
           player.y += player.vy;
           if (player.y >= GROUND_Y) {
+            if (wasInAir) {
+              spawnBurst(player.x, GROUND_Y - 2, ["#fff7e6", "#d8e6a3"], 5, 1.8);
+            }
             player.y = GROUND_Y;
             player.vy = 0;
           }
@@ -1143,28 +1234,54 @@
           if (player.atkCd > 0) player.atkCd--;
         }
 
-        // Boss AI
+        // Boss AI (Phase 1 normal, Phase 2 lively rage under 50% HP)
         if (phase === "fight" && boss.alive) {
           if (boss.hurtTimer > 0) boss.hurtTimer--;
-          boss.x += boss.dir * 1.9;
-          if (boss.x < 500) boss.dir = 1;
-          if (boss.x > 790) boss.dir = -1;
+          if (boss.rageTimer > 0) {
+            boss.rageTimer--;
+            if (frame % 4 === 0) {
+              spawnBurst(boss.x + (Math.random() * 140 - 70), boss.y + (Math.random() * 100 - 50), ["#ff5f6d", "#e4c1ff", "#ffd859"], 4, 3.2);
+            }
+          } else {
+            boss.x += boss.dir * (boss.phase2 ? 2.55 : 1.9);
+            if (boss.x < 480) boss.dir = 1;
+            if (boss.x > 795) boss.dir = -1;
 
-          boss.shootTimer--;
-          if (boss.shootTimer <= 0) {
-            boss.shootTimer = 72 + Math.floor(Math.random() * 34);
-            const dx = player.x - boss.x;
-            const dy = (player.y - 72) - boss.y;
-            const dist = Math.max(100, Math.hypot(dx, dy));
-            const speed = 4.5;
-            hazards.push({
-              x: boss.x - 45,
-              y: boss.y + 12,
-              vx: (dx / dist) * speed,
-              vy: (dy / dist) * speed,
-              kind: Math.random() > 0.5 ? "stress" : "bolt",
-              rot: 0
-            });
+            boss.shootTimer--;
+            if (boss.shootTimer <= 0) {
+              boss.attackCount++;
+              boss.shootTimer = boss.phase2
+                ? (54 + Math.floor(Math.random() * 24))
+                : (72 + Math.floor(Math.random() * 34));
+              const dx = player.x - boss.x;
+              const dy = (player.y - 72) - boss.y;
+              const baseAngle = Math.atan2(dy, dx);
+              const speed = boss.phase2 ? 5.1 : 4.5;
+
+              if (boss.phase2 && boss.attackCount % 2 === 0) {
+                // Phase 2 mild 2-orb spread (fun & jumpable)
+                [-0.19, 0.19].forEach((offset, idx) => {
+                  const ang = baseAngle + offset;
+                  hazards.push({
+                    x: boss.x - 45,
+                    y: boss.y + 12,
+                    vx: Math.cos(ang) * speed,
+                    vy: Math.sin(ang) * speed,
+                    kind: idx === 0 ? "stress" : "bolt",
+                    rot: 0
+                  });
+                });
+              } else {
+                hazards.push({
+                  x: boss.x - 45,
+                  y: boss.y + 12,
+                  vx: Math.cos(baseAngle) * speed,
+                  vy: Math.sin(baseAngle) * speed,
+                  kind: Math.random() > 0.5 ? "stress" : "bolt",
+                  rot: 0
+                });
+              }
+            }
           }
         }
 
@@ -1177,21 +1294,32 @@
           s.life--;
 
           if (boss.alive && Math.abs(s.x - boss.x) < 112 && Math.abs(s.y - boss.y) < 95) {
-            boss.hp = Math.max(0, boss.hp - 10);
-            boss.hurtTimer = 8;
-            screenShake = 6;
-            sfxHit();
-            spawnBurst(s.x, s.y, ["#ffd859", "#ffffff", "#ff99ac"], 14, 4.8);
-            addFloat(boss.x + (Math.random() * 50 - 25), boss.y - 90, "-10!", "#ffd859");
+            const dmg = s.crit ? 15 : 10;
+            boss.hp = Math.max(0, boss.hp - dmg);
+            boss.hurtTimer = 9;
+            hitstop = s.crit ? 4 : 2;
+            screenShake = s.crit ? 9 : 6;
+            if (s.crit) sfxCrit();
+            else sfxHit();
+            spawnBurst(s.x, s.y, s.crit ? ["#fff6cc", "#ffd859", "#ff99ac", "#72efdd"] : ["#ffd859", "#ffffff", "#ff99ac"], s.crit ? 20 : 14, s.crit ? 5.8 : 4.8);
+            addFloat(boss.x + (Math.random() * 50 - 25), boss.y - 90, s.crit ? `CRIT -${dmg}!` : `-${dmg}!`, s.crit ? "#fff0a6" : "#ffd859");
             slashes.splice(i, 1);
             updateHud();
 
-            if (boss.hp === 50) {
-              setDialog(`Nice hits, Duna! Halfway there — goodbye 2026! ★`);
-            } else if (boss.hp === 20) {
-              setDialog(`Almost done! One more push for a lucky 2027! <span class="heart">♥</span>`);
-            } else if (boss.hp <= 0) {
+            if (boss.hp <= 0) {
               bossDefeated();
+            } else if (!boss.phase2 && boss.hp <= 50) {
+              boss.phase2 = true;
+              boss.rageTimer = 42;
+              hitstop = 6;
+              screenShake = 12;
+              sfxRage();
+              spawnBurst(boss.x, boss.y, ["#ff5f6d", "#e4c1ff", "#ffd859"], 30, 6.2);
+              addFloat(boss.x, boss.y - 125, "2026 RAGE!", "#ff7a8a");
+              setDialog(`2026 won't give up yet! Watch out, Duna — halfway there! ★`);
+            } else if (!boss.lowHpDialog && boss.hp <= 20) {
+              boss.lowHpDialog = true;
+              setDialog(`Almost done! One more push for a lucky 2027! <span class="heart">♥</span>`);
             }
             continue;
           }
@@ -1215,9 +1343,20 @@
           if (h.x < -40 || h.x > W + 40 || h.y > GROUND_Y + 12) hazards.splice(i, 1);
         }
 
-        // Gate check
-        if (phase === "gate" && Math.abs(player.x - gateX) < 58) {
-          reach2027();
+        // Gate reveal & activation check
+        if (phase === "gate") {
+          if (gateDelay > 0) {
+            gateDelay--;
+            gateReveal = Math.min(1, 1 - gateDelay / 54);
+            if (frame % 6 === 0) {
+              spawnBurst(gateX + (Math.random() * 90 - 45), GROUND_Y - Math.random() * 160, ["#ffd859", "#fff7d6", "#ff99ac"], 4, 2.5);
+            }
+          } else {
+            gateReveal = 1;
+            if (Math.abs(player.x - gateX) < 58) {
+              reach2027();
+            }
+          }
         }
 
         // Particles
@@ -1246,40 +1385,97 @@
       }
 
       function drawGate() {
-        const pulse = Math.sin(frame * 0.1) * 5;
+        const P = 4; // 4px pixel-art grid
+        const reveal = phase === "win" ? 1 : gateReveal;
+        const pulse = Math.round(Math.sin(frame * 0.1) * 1.5) * P;
+        const gx = Math.round(gateX / P) * P;
+        const gy = Math.round(GROUND_Y / P) * P;
+        const pxRect = (ox, oy, w, h, col) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(gx + ox * P, gy + oy * P, w * P, h * P);
+        };
+
         ctx.save();
-        // Warm golden aura
-        ctx.fillStyle = "rgba(255, 224, 120, 0.38)";
-        ctx.fillRect(gateX - 66, GROUND_Y - 196, 132, 196);
-        // Pillars
-        ctx.fillStyle = "#d93f56";
-        ctx.fillRect(gateX - 56, GROUND_Y - 168, 18, 168);
-        ctx.fillRect(gateX + 38, GROUND_Y - 168, 18, 168);
-        // Top beam
+        ctx.globalAlpha = Math.max(0.15, reveal);
+
+        // Stepped pixel golden aura behind gate
+        pxRect(-18, -48, 36, 48, "rgba(255, 228, 128, 0.24)");
+        pxRect(-15, -45, 30, 45, "rgba(255, 244, 184, 0.28)");
+
+        // Inner shimmering light portal (pixel bands)
+        pxRect(-10, -40, 20, 40, "rgba(255, 250, 224, 0.78)");
+        const shimmerOff = Math.floor(frame / 6) % 4;
+        for (let r = 0; r < 10; r++) {
+          if ((r + shimmerOff) % 2 === 0) {
+            pxRect(-8, -38 + r * 4, 16, 2, "rgba(255, 224, 118, 0.45)");
+          }
+        }
+        // Rising pixel sparkles inside portal
+        for (let s = 0; s < 4; s++) {
+          const sy = -((Math.floor(frame * 0.7 + s * 11) % 36) + 3);
+          const sx = [-6, 4, -2, 6][s];
+          pxRect(sx, sy, 1, 1, "#ffffff");
+        }
+
+        // Left & Right Pixel Torii Pillars (dark outline + red wood + highlight + shadow + stone base)
+        [-14, 10].forEach(px => {
+          pxRect(px - 1, -43, 6, 43, "#1d223a");
+          pxRect(px, -42, 4, 41, "#d93f56");
+          pxRect(px, -42, 1, 41, "#f26b7f");
+          pxRect(px + 3, -42, 1, 41, "#9c2237");
+          // Stone base blocks
+          pxRect(px - 2, -4, 8, 4, "#1d223a");
+          pxRect(px - 1, -3, 6, 3, "#5a627a");
+          pxRect(px - 1, -3, 6, 1, "#8c96b2");
+        });
+
+        // Secondary crossbar (nuki)
+        pxRect(-17, -38, 34, 4, "#1d223a");
+        pxRect(-16, -37, 32, 2, "#d93f56");
+        pxRect(-16, -37, 32, 1, "#f26b7f");
+
+        // Top curved pixel beam (kasagi) with golden caps
+        pxRect(-20, -47, 40, 6, "#1d223a");
+        pxRect(-21, -48, 42, 3, "#1d223a");
+        pxRect(-19, -46, 38, 4, "#ffd859");
+        pxRect(-20, -47, 40, 1, "#fff3b0");
+        pxRect(-18, -44, 36, 2, "#d93f56");
+        pxRect(-19, -45, 2, 3, "#e0a12b");
+        pxRect(17, -45, 2, 3, "#e0a12b");
+
+        // Pixel-bordered floating 2027 plaque
+        const sy = -59 + Math.round(pulse / P);
+        pxRect(-13, sy, 26, 10, "#1d223a");
+        pxRect(-12, sy + 1, 24, 8, "#ffd859");
+        pxRect(-11, sy + 2, 22, 6, "#1d223a");
+        // Corner gold pixels
+        pxRect(-10, sy + 2, 1, 1, "#ffd859");
+        pxRect(9, sy + 2, 1, 1, "#ffd859");
+        pxRect(-10, sy + 7, 1, 1, "#ffd859");
+        pxRect(9, sy + 7, 1, 1, "#ffd859");
+
         ctx.fillStyle = "#ffd859";
-        ctx.fillRect(gateX - 72, GROUND_Y - 186, 144, 24);
-        ctx.fillStyle = "#d93f56";
-        ctx.fillRect(gateX - 64, GROUND_Y - 180, 128, 12);
-        // Light portal
-        ctx.fillStyle = "rgba(255, 250, 220, 0.72)";
-        ctx.fillRect(gateX - 38, GROUND_Y - 162, 76, 162);
-        // Floating 2027 sign
-        ctx.fillStyle = "#1d223a";
-        ctx.fillRect(gateX - 46, GROUND_Y - 228 + pulse, 92, 34);
-        ctx.strokeStyle = "#ffd859";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(gateX - 46, GROUND_Y - 228 + pulse, 92, 34);
-        ctx.fillStyle = "#ffd859";
-        ctx.font = "900 22px monospace";
+        ctx.font = "900 21px monospace";
         ctx.textAlign = "center";
-        ctx.fillText("2027", gateX, GROUND_Y - 204 + pulse);
+        ctx.fillText("2027", gx, gy + (sy + 7) * P);
+
+        // Ready indicator once reveal finishes
+        if (phase === "gate" && gateDelay <= 0) {
+          const arrowBob = Math.round(Math.sin(frame * 0.16) * 1.5) * P;
+          ctx.fillStyle = "#1d223a";
+          ctx.font = "900 14px monospace";
+          ctx.fillText("ENTER", gx + 2, gy - 63 * P + arrowBob + 2);
+          ctx.fillStyle = "#fff3b0";
+          ctx.fillText("ENTER", gx, gy - 63 * P + arrowBob);
+        }
         ctx.restore();
       }
 
       function draw() {
         ctx.save();
+        ctx.imageSmoothingEnabled = false;
         if (screenShake > 0) {
-          ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 6);
+          ctx.translate(Math.round((Math.random() - 0.5) * 9), Math.round((Math.random() - 0.5) * 6));
         }
 
         // Crisp painted park background
@@ -1306,10 +1502,24 @@
 
           if (imgs.boss && imgs.boss.complete) {
             ctx.save();
-            if (boss.hurtTimer > 0) ctx.filter = "brightness(1.45) saturate(1.3)";
+            if (boss.phase2) {
+              // Subtle pixel-art rage sparks orbiting Boss in Phase 2
+              for (let k = 0; k < 5; k++) {
+                const ang = frame * 0.08 + k * ((Math.PI * 2) / 5);
+                const rx = Math.round((boss.x + Math.cos(ang) * 118) / 4) * 4;
+                const ry = Math.round((boss.y + bob + Math.sin(ang) * 86) / 4) * 4;
+                ctx.fillStyle = k % 2 === 0 ? "#ff5f6d" : "#e4c1ff";
+                ctx.fillRect(rx - 4, ry - 4, 8, 8);
+                ctx.fillStyle = "#fff3b0";
+                ctx.fillRect(rx - 2, ry - 2, 4, 4);
+              }
+            }
+            const rageShake = boss.rageTimer > 0 ? Math.sin(frame * 2.8) * 10 : 0;
+            if (boss.hurtTimer > 0) ctx.filter = "brightness(1.6) saturate(1.3)";
+            else if (boss.phase2) ctx.filter = "contrast(1.08) saturate(1.18)";
             ctx.drawImage(
               imgs.boss,
-              Math.round(boss.x - 160 + sx),
+              Math.round(boss.x - 160 + sx + rageShake),
               Math.round(boss.y - 125 + bob),
               319,
               250
@@ -1368,21 +1578,39 @@
           ctx.restore();
         }
 
-        // Boss attacks (dark tangled stress orbs / red-gold bolts)
+        // Boss attacks: crisp pixel-art stress clouds & bad-luck sparks
         for (const h of hazards) {
-          ctx.save();
-          ctx.translate(Math.round(h.x), Math.round(h.y));
-          ctx.rotate(h.rot);
-          ctx.fillStyle = h.kind === "stress" ? "#2e243d" : "#ff5f6d";
-          ctx.beginPath();
-          ctx.arc(0, 0, 16, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = h.kind === "stress" ? "#e4c1ff" : "#fff1c1";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.fillStyle = "#ffe082";
-          ctx.fillRect(-5, -5, 10, 10);
-          ctx.restore();
+          const P = 4;
+          const hx = Math.round(h.x / P) * P;
+          const hy = Math.round(h.y / P) * P;
+          const spin = Math.floor(frame / 5) % 2;
+          const pBox = (ox, oy, w, h2, col) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(hx + ox * P, hy + oy * P, w * P, h2 * P);
+          };
+          if (h.kind === "stress") {
+            // Chunky pixel storm-tangle orb
+            pBox(-3, -4, 6, 8, "#1d223a");
+            pBox(-4, -3, 8, 6, "#1d223a");
+            pBox(-2, -3, 4, 6, "#3b2a54");
+            pBox(-3, -2, 6, 4, "#3b2a54");
+            pBox(-2, -2, 2, 2, "#6c4b9e");
+            pBox(0, 0, 2, 2, "#9b72cf");
+            pBox(spin ? -1 : 0, spin ? 0 : -1, 1, 1, "#ffe082");
+            // Orbiting pixel sparks
+            pBox(spin ? -4 : 3, spin ? -3 : 2, 1, 1, "#e4c1ff");
+            pBox(spin ? 3 : -4, spin ? 2 : -3, 1, 1, "#e4c1ff");
+          } else {
+            // Chunky pixel crimson-gold bad-luck star bolt
+            pBox(-1, -4, 2, 8, "#1d223a");
+            pBox(-4, -1, 8, 2, "#1d223a");
+            pBox(-3, -3, 6, 6, "#1d223a");
+            pBox(-2, -2, 4, 4, "#ff5f6d");
+            pBox(-1, -3, 2, 6, "#ff5f6d");
+            pBox(-3, -1, 6, 2, "#ff5f6d");
+            pBox(-1, -1, 2, 2, "#ffd859");
+            pBox(spin ? -1 : 0, spin ? -1 : 0, 1, 1, "#ffffff");
+          }
         }
 
         // Particles
@@ -1412,8 +1640,19 @@
         ctx.restore();
       }
 
-      function loop() {
-        update();
+      const STEP_MS = 1000 / 60;
+      let lastTs = 0;
+      let accMs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        accMs += Math.min(60, Math.max(0, ts - lastTs));
+        lastTs = ts;
+        let ticks = 0;
+        while (accMs >= STEP_MS && ticks < 4) {
+          update();
+          accMs -= STEP_MS;
+          ticks++;
+        }
         draw();
         requestAnimationFrame(loop);
       }
