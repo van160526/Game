@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thực Đơn Tăng Cơ</title>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #5b6472;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-solid: #16a34a;
+      --orange: #c2410c;
+      --orange-bg: #ffedd5;
+      --orange-solid: #ea580c;
+      --blue: #0369a1;
+      --blue-bg: #e0f2fe;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-mini:active {
+      transform: scale(0.97);
+    }
+
+    .btn-mini:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-mini.danger {
+      color: var(--red);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    /* Week strip */
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 6px;
+    }
+
+    .week-arrow {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .week-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      flex: 1;
+    }
+
+    .today-jump {
+      border: none;
+      background: var(--blue-bg);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .day-pill {
+      border: 1.5px solid transparent;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 7px 2px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .day-pill .d-dow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .day-pill .d-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .day-pill .d-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .day-pill.is-today {
+      border-color: var(--blue);
+      background: #f0f9ff;
+    }
+
+    .day-pill.is-selected {
+      background: #111827;
+      border-color: #111827;
+    }
+
+    .day-pill.is-selected .d-dow,
+    .day-pill.is-selected .d-num {
+      color: #ffffff;
+    }
+
+    .day-pill.is-gym .d-dot {
+      background: var(--blue);
+    }
+
+    .day-pill.is-selected.is-gym .d-dot {
+      background: #38bdf8;
+    }
+
+    /* Main content */
+    .content {
+      padding: 12px 14px;
+    }
+
+    .day-header-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .day-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .day-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .day-subdate {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .badge.gym {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .badge.study {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .badge.warn {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .alert-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
+
+    .alert-box.amber {
+      background: var(--amber-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .alert-box.red {
+      background: var(--red-bg);
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .inline-warn {
+      margin-top: 10px;
+      background: var(--amber-bg);
+      color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Meal card */
+    .meal-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .meal-card.eaten {
+      border-color: #86efac;
+      background: #f7fef9;
+    }
+
+    .meal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .meal-tag {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .meal-time-note {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-bg);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .meal-carry-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--amber);
+      background: var(--amber-bg);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Mode toggle: An nha / An ngoai */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      height: 48px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-btn.active-home {
+      border-color: var(--green-solid);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .mode-btn.active-out {
+      border-color: var(--orange-solid);
+      background: var(--orange-bg);
+      color: var(--orange);
+    }
+
+    .mode-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Snack choice toggle */
+    .snack-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .snack-chip {
+      flex: 1;
+      min-width: 96px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+
+    .snack-chip.active {
+      border-color: #111827;
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .snack-chip:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Main instruction box */
+    .dish-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+
+    .fridge-grab {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #f8fafc;
+      border-left: 5px solid var(--green-solid);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .fridge-grab.out-box {
+      border-left-color: var(--orange-solid);
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .fridge-grab.fixed-box {
+      border-left-color: var(--blue);
+      background: #f0f9ff;
+      color: #0c4a6e;
+    }
+
+    .after-note {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green);
+      margin: 4px 0;
+    }
+
+    .side-note {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+
+    .eat-btn {
+      margin-top: 12px;
+      width: 100%;
+      height: 52px;
+      border-radius: 14px;
+      border: none;
+      background: #111827;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .eat-btn:active {
+      transform: scale(0.98);
+    }
+
+    .eat-btn.done {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 2px solid #86efac;
+      cursor: default;
+    }
+
+    /* Week overview tab */
+    .week-summary-bar {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .week-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .week-card.today-card {
+      border-color: var(--blue);
+    }
+
+    .week-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .week-card-day {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .week-meal-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 15px;
+      margin: 4px 0;
+    }
+
+    .week-meal-label {
+      width: 46px;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .week-meal-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .week-meal-val.out-text {
+      color: var(--orange);
+    }
+
+    .week-meal-val.done-text {
+      color: var(--green);
+    }
+
+    /* Fridge tab */
+    .fridge-section {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .fridge-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .fridge-name {
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .fridge-total {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .fridge-total.low {
+      color: var(--red);
+      background: var(--red-bg);
+    }
+
+    .bag-row {
+      margin-bottom: 10px;
+    }
+
+    .bag-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bag-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+
+    .bag-tag-active {
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--green-bg);
+      color: var(--green);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .bag-tag-empty {
+      font-size: 12px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #64748b;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--green-solid);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.low {
+      background: var(--orange-solid);
+    }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .goal-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .goal-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .goal-num {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .goal-num.over {
+      color: var(--orange);
+    }
+
+    /* Shopping list in Fridge */
+    .shop-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .shop-chip {
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .shop-chip.need {
+      border-color: var(--orange-solid);
+      background: var(--orange-bg);
+      color: var(--orange);
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      z-index: 30;
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 66px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: #111827;
+    }
+
+    .nav-btn.active .nav-label {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2.5px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0 0 8px;
+    }
+
+    .modal-text {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-btn.confirm-danger {
+      border-color: var(--red);
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .modal-btn.confirm-warn {
+      border-color: var(--orange-solid);
+      background: var(--orange-solid);
+      color: #ffffff;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <h1 class="app-title">Thực Đơn Tăng Cơ</h1>
+        <div class="top-actions">
+          <button id="btnUndo" class="btn-mini" type="button">↩ Hoàn tác</button>
+          <button id="btnReset" class="btn-mini danger" type="button">↺ Khôi phục</button>
+        </div>
+      </div>
+
+      <div id="weekControls">
+        <div class="week-nav">
+          <button id="btnPrevWeek" class="week-arrow" type="button" aria-label="Tuần trước">‹</button>
+          <div id="weekRangeLabel" class="week-label"></div>
+          <button id="btnTodayJump" class="today-jump" type="button">Hôm nay</button>
+          <button id="btnNextWeek" class="week-arrow" type="button" aria-label="Tuần sau">›</button>
+        </div>
+        <div id="dayStrip" class="day-strip"></div>
+      </div>
+    </header>
+
+    <main id="mainContent" class="content"></main>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="today" type="button">
+        <span class="nav-icon">🍽️</span>
+        <span class="nav-label">Hôm nay</span>
+      </button>
+      <button class="nav-btn" data-tab="week" type="button">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Cả tuần</span>
+      </button>
+      <button class="nav-btn" data-tab="fridge" type="button">
+        <span class="nav-icon">🧊</span>
+        <span class="nav-label">Tủ lạnh</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 class="modal-title">Khôi phục dữ liệu ban đầu?</h2>
+      <p class="modal-text">Tủ lạnh sẽ quay về số lượng ban đầu và xóa các bữa đã đánh dấu. Bạn vẫn bấm <strong>Hoàn tác</strong> được nếu lỡ tay.</p>
+      <div class="modal-actions">
+        <button id="btnCancelReset" class="modal-btn" type="button">Hủy</button>
+        <button id="btnConfirmReset" class="modal-btn confirm-danger" type="button">Khôi phục</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="limitModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 class="modal-title">Tuần này đã đủ 8 bữa đồ nhà</h2>
+      <p id="limitModalText" class="modal-text">Tuần này đã đủ 8 bữa đồ nhà. Ăn thêm sẽ hết đồ sớm hơn 1 tháng.</p>
+      <div class="modal-actions">
+        <button id="btnCancelLimit" class="modal-btn" type="button">Hủy</button>
+        <button id="btnConfirmLimit" class="modal-btn confirm-warn" type="button">Vẫn tiếp tục</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'thuc_don_tang_co_v2';
+      const MAX_HISTORY = 30;
+      const WEEKLY_MAIN_CAP = 8;
+      const LIMIT_WARN_TEXT = 'Tuần này đã đủ 8 bữa đồ nhà. Ăn thêm sẽ hết đồ sớm hơn 1 tháng.';
+      const DINNER_QUEUE = ['minced', 'chicken', 'minced', 'minced'];
+      const EAT_OUT_TEXT = 'Cơm thịt/cá + 1 trứng, khoảng 1,5 chén cơm';
+      const BREAKFAST_TEXT = 'Chuối + 2 trứng luộc + 1 hộp sữa đậu nành';
+      const SANDWICH_TEXT = 'Sandwich + sữa đậu nành';
+      const RICE_NOTE = 'Ăn kèm khoảng 1,5 chén cơm + rau';
+
+      const DISH_META = {
+        beef: { name: 'Thịt bò', unit: 'túi', perMeal: 1, bagLabel: 'Túi thịt bò', extra: '', isMain: true },
+        minced: { name: 'Thịt bằm', unit: 'vá lớn', perMeal: 2, bagLabel: 'Bịch thịt bằm', extra: '', isMain: true },
+        chicken: { name: 'Gà', unit: 'miếng', perMeal: 4, bagLabel: 'Bịch gà', extra: ' + 1 trứng', isMain: true },
+        ribs: { name: 'Sườn', unit: 'cục', perMeal: 5, bagLabel: 'Bịch sườn', extra: '', isMain: true },
+        noodle_balls: { name: 'Mì + Cá viên', unit: 'cá viên', perMeal: 12, bagLabel: 'Bịch cá viên', extra: ' + 1 trứng', isMain: false },
+        snack_balls: { name: 'Cá viên', unit: 'cá viên', perMeal: 10, bagLabel: 'Bịch cá viên', extra: '', isMain: false },
+        snack_sausages: { name: 'Xúc xích', unit: 'xúc xích', perMeal: 2, bagLabel: 'Bịch xúc xích', extra: '', isMain: false }
+      };
+
+      const WEEKLY_GOALS = {
+        minced: { label: 'Thịt bằm', target: 4, desc: '1 bịch lớn' },
+        chicken: { label: 'Gà', target: 2, desc: '8 miếng' },
+        beef: { label: 'Thịt bò', target: 1, desc: '1 túi' },
+        ribs: { label: 'Sườn', target: 1, desc: '5 cục' }
+      };
+
+      const SHOPPING_ITEMS = [
+        { key: 'eggs', label: '🥚 Trứng' },
+        { key: 'banana', label: '🍌 Chuối' },
+        { key: 'soy', label: '🥛 Sữa đậu nành' },
+        { key: 'sandwich', label: '🥪 Sandwich' },
+        { key: 'veggies', label: '🥬 Rau' }
+      ];
+
+      const DOW_NAMES = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      const DOW_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+      function toDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function parseDateKey(key) {
+        const parts = key.split('-').map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function addDays(key, delta) {
+        const d = parseDateKey(key);
+        d.setDate(d.getDate() + delta);
+        return toDateKey(d);
+      }
+
+      function getMondayOfWeek(key) {
+        const d = parseDateKey(key);
+        const dow = d.getDay();
+        const diff = dow === 0 ? -6 : 1 - dow;
+        d.setDate(d.getDate() + diff);
+        return toDateKey(d);
+      }
+
+      function formatVNDate(key) {
+        const parts = key.split('-');
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function formatShortDate(key) {
+        const parts = key.split('-');
+        return parts[2] + '/' + parts[1];
+      }
+
+      function getTodayKey() {
+        return toDateKey(new Date());
+      }
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function createInitialInventory() {
+        return {
+          beef: [1, 1, 1],
+          minced: [8, 8, 8, 8],
+          chicken: [16, 16],
+          ribs: [10, 10, 10],
+          combo: [
+            { balls: 30, sausages: 4 },
+            { balls: 30, sausages: 4 },
+            { balls: 82, sausages: 2 }
+          ]
+        };
+      }
+
+      function createInitialState() {
+        const today = getTodayKey();
+        return {
+          startDate: today,
+          inventory: createInitialInventory(),
+          dinnerQueueIdx: 0,
+          fulfilledCarryovers: [],
+          days: {},
+          eatenLogs: [],
+          shopping: { eggs: false, banana: false, soy: false, sandwich: false, veggies: false }
+        };
+      }
+
+      let state = createInitialState();
+      let undoStack = [];
+      let activeTab = 'today';
+      let selectedDate = getTodayKey();
+      let toastTimer = null;
+      let pendingLimitAction = null;
+
+      function saveStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: state, undoStack: undoStack }));
+        } catch (e) {
+          // Ignore storage quota or sandbox restriction
+        }
+      }
+
+      function loadStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.state && parsed.state.inventory) {
+            state = parsed.state;
+            if (!Array.isArray(state.fulfilledCarryovers)) state.fulfilledCarryovers = [];
+            if (!Array.isArray(state.eatenLogs)) state.eatenLogs = [];
+            if (!state.days || typeof state.days !== 'object') state.days = {};
+            if (!state.shopping || typeof state.shopping !== 'object') {
+              state.shopping = { eggs: false, banana: false, soy: false, sandwich: false, veggies: false };
+            }
+            undoStack = Array.isArray(parsed.undoStack) ? parsed.undoStack : [];
+          }
+        } catch (e) {
+          state = createInitialState();
+          undoStack = [];
+        }
+      }
+
+      function pushUndo() {
+        undoStack.push(deepClone(state));
+        if (undoStack.length > MAX_HISTORY) {
+          undoStack.shift();
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2400);
+      }
+
+      function getDayRecord(dateKey) {
+        const dow = parseDateKey(dateKey).getDay();
+        const defaultLunch = (dow === 1 || dow === 4) ? 'out' : 'home';
+        const existing = state.days[dateKey] || {};
+        return {
+          lunchMode: existing.lunchMode || defaultLunch,
+          lunchModeExplicit: !!existing.lunchModeExplicit,
+          dinnerMode: existing.dinnerMode || 'home',
+          dinnerModeExplicit: !!existing.dinnerModeExplicit,
+          snackChoice: existing.snackChoice || null,
+          eaten: existing.eaten || { breakfast: null, lunch: null, snack: null, dinner: null }
+        };
+      }
+
+      function ensureDayRecord(dateKey) {
+        if (!state.days[dateKey]) {
+          state.days[dateKey] = getDayRecord(dateKey);
+        }
+        return state.days[dateKey];
+      }
+
+      function getFixedLunchDish(dow) {
+        if (dow === 2) return 'chicken';
+        if (dow === 3) return 'noodle_balls';
+        if (dow === 5) return 'minced';
+        if (dow === 6) return 'beef';
+        if (dow === 0) return 'ribs';
+        return null; // Mon, Thu default out
+      }
+
+      // Inventory helpers
+      function getTotalCount(inv, dishKey) {
+        if (dishKey === 'noodle_balls' || dishKey === 'snack_balls') {
+          return inv.combo.reduce(function (s, b) { return s + b.balls; }, 0);
+        }
+        if (dishKey === 'snack_sausages') {
+          return inv.combo.reduce(function (s, b) { return s + b.sausages; }, 0);
+        }
+        return (inv[dishKey] || []).reduce(function (s, v) { return s + v; }, 0);
+      }
+
+      function hasEnoughStock(inv, dishKey) {
+        const meta = DISH_META[dishKey];
+        if (!meta) return false;
+        return getTotalCount(inv, dishKey) >= meta.perMeal;
+      }
+
+      function consumeFromInventory(inv, dishKey) {
+        const meta = DISH_META[dishKey];
+        if (!meta) return { ok: false, grabText: '', afterText: '' };
+
+        let needed = meta.perMeal;
+        const takes = [];
+        const remainders = [];
+
+        if (dishKey === 'noodle_balls' || dishKey === 'snack_balls' || dishKey === 'snack_sausages') {
+          const field = dishKey === 'snack_sausages' ? 'sausages' : 'balls';
+          const unitWord = field === 'sausages' ? 'xúc xích' : 'cá viên';
+
+          for (let i = 0; i < inv.combo.length && needed > 0; i++) {
+            const avail = inv.combo[i][field];
+            if (avail <= 0) continue;
+            const take = Math.min(avail, needed);
+            inv.combo[i][field] -= take;
+            needed -= take;
+            takes.push({ bag: i + 1, take: take, left: inv.combo[i][field] });
+          }
+
+          if (takes.length === 0) {
+            return { ok: false, grabText: 'Đã hết ' + unitWord + ' trong tủ', afterText: '' };
+          }
+
+          const prefix = dishKey === 'noodle_balls' ? 'Mì + lấy ' : 'Lấy ';
+          const grabParts = takes.map(function (t) {
+            return t.take + ' ' + unitWord + ' từ Bịch ' + t.bag;
+          });
+          const grabText = prefix + grabParts.join(' + ') + meta.extra;
+
+          takes.forEach(function (t) {
+            remainders.push('Bịch ' + t.bag + ' còn ' + t.left + ' ' + unitWord + ' sau bữa này');
+          });
+
+          return {
+            ok: needed === 0,
+            shortage: needed,
+            grabText: grabText,
+            afterText: remainders.join(' · ')
+          };
+        }
+
+        const arr = inv[dishKey];
+        for (let i = 0; i < arr.length && needed > 0; i++) {
+          const avail = arr[i];
+          if (avail <= 0) continue;
+          const take = Math.min(avail, needed);
+          arr[i] -= take;
+          needed -= take;
+          takes.push({ bag: i + 1, take: take, left: arr[i] });
+        }
+
+        if (takes.length === 0) {
+          return { ok: false, grabText: 'Đã hết ' + meta.name + ' trong tủ', afterText: '' };
+        }
+
+        let grabText = '';
+        if (dishKey === 'beef') {
+          grabText = 'Lấy nguyên 1 túi từ Túi thịt bò ' + takes[0].bag;
+          const leftBags = arr.reduce(function (s, v) { return s + v; }, 0);
+          remainders.push('Còn lại ' + leftBags + ' túi thịt bò sau bữa này');
+        } else {
+          const grabParts = takes.map(function (t) {
+            return t.take + ' ' + meta.unit + ' từ ' + meta.bagLabel + ' ' + t.bag;
+          });
+          grabText = 'Lấy ' + grabParts.join(' + ') + meta.extra;
+          takes.forEach(function (t) {
+            remainders.push(meta.bagLabel + ' ' + t.bag + ' còn ' + t.left + ' ' + meta.unit + ' sau bữa này');
+          });
+        }
+
+        return {
+          ok: needed === 0,
+          shortage: needed,
+          grabText: grabText,
+          afterText: remainders.join(' · ')
+        };
+      }
+
+      function resolveFallbackDish(inv, preferredKey) {
+        if (hasEnoughStock(inv, preferredKey)) {
+          return { dishKey: preferredKey, fallbackNote: '' };
+        }
+        if (preferredKey === 'beef' && hasEnoughStock(inv, 'ribs')) {
+          return { dishKey: 'ribs', fallbackNote: 'Hết thịt bò → tự đổi sang Sườn' };
+        }
+        if (preferredKey === 'noodle_balls') {
+          return { dishKey: 'noodle_balls', fallbackNote: 'Cá viên không đủ 12 viên' };
+        }
+        const order = ['minced', 'chicken', 'ribs', 'beef'];
+        for (let i = 0; i < order.length; i++) {
+          if (hasEnoughStock(inv, order[i])) {
+            return {
+              dishKey: order[i],
+              fallbackNote: 'Hết ' + DISH_META[preferredKey].name + ' → tự đổi sang ' + DISH_META[order[i]].name
+            };
+          }
+        }
+        return { dishKey: preferredKey, fallbackNote: 'Tủ đã hết đồ đạm chính' };
+      }
+
+      // LỖI 2 FIX: Only suggest replacing sandwich when fish balls have a clear surplus
+      // over remaining Wed lunches (12/wk) + Mon/Thu snacks (20/wk), max 2 days/week (T3, T6).
+      function isBallsClearlySurplus(inv, dateKey) {
+        const start = parseDateKey(state.startDate);
+        const ref = parseDateKey(dateKey);
+        const daysElapsed = Math.max(1, Math.floor((ref - start) / 86400000) + 1);
+        const remainingWeeks = Math.max(1, Math.min(4, Math.ceil((30 - daysElapsed + 1) / 7)));
+        const baselineBallsNeeded = remainingWeeks * 32; // 12 (Wed) + 20 (Mon/Thu)
+        const currentBalls = getTotalCount(inv, 'snack_balls');
+        return (currentBalls - baselineBallsNeeded) >= 20;
+      }
+
+      // Helper to resolve a single day's meals using a provided inventory/queue state
+      function resolveSingleDay(cur, simInv, simState, isPast) {
+        const dow = parseDateKey(cur).getDay();
+        const rec = getDayRecord(cur);
+        const fixedLunch = getFixedLunchDish(dow);
+        const weekMon = getMondayOfWeek(cur);
+
+        const dayPlan = {
+          dateKey: cur,
+          dow: dow,
+          rec: rec,
+          isPast: isPast,
+          lunch: null,
+          snack: null,
+          dinner: null
+        };
+
+        // 1. LUNCH
+        if (rec.eaten.lunch) {
+          dayPlan.lunch = rec.eaten.lunch;
+        } else if (rec.lunchMode === 'out') {
+          const carryId = cur + '_lunch';
+          // LỖI 1 FIX: Carryover ONLY arises when user explicitly pressed "Ăn ngoài" on a fixed-home lunch
+          if (!isPast && fixedLunch && rec.lunchModeExplicit && !simState.fulfilledSet.has(carryId)) {
+            simState.pendingCarryover.push({
+              id: carryId,
+              dishKey: fixedLunch,
+              fromDate: cur,
+              fromLabel: 'Trưa ' + DOW_SHORT[dow] + ' (' + formatShortDate(cur) + ')'
+            });
+          }
+          dayPlan.lunch = {
+            mode: 'out',
+            dishName: 'Ăn ngoài',
+            grabText: EAT_OUT_TEXT,
+            afterText: (fixedLunch && rec.lunchModeExplicit)
+              ? 'Không trừ tủ · Món ' + DISH_META[fixedLunch].name + ' tự dời sang bữa ăn nhà tiếp theo'
+              : 'Không trừ đồ trong tủ',
+            sideNote: ''
+          };
+        } else {
+          let chosenKey = fixedLunch;
+          let carryObj = null;
+          let fromDinnerQueue = false;
+
+          if (!chosenKey) {
+            if (!isPast && simState.pendingCarryover.length > 0) {
+              carryObj = simState.pendingCarryover.shift();
+              chosenKey = carryObj.dishKey;
+            } else {
+              chosenKey = DINNER_QUEUE[simState.dinnerIdx % DINNER_QUEUE.length];
+              if (!isPast) simState.dinnerIdx++;
+              fromDinnerQueue = true;
+            }
+          }
+
+          const fb = resolveFallbackDish(simInv, chosenKey);
+          const finalKey = fb.dishKey;
+          const res = consumeFromInventory(simInv, finalKey);
+
+          dayPlan.lunch = {
+            mode: 'home',
+            dishKey: finalKey,
+            dishName: DISH_META[finalKey].name,
+            grabText: res.grabText,
+            afterText: res.afterText,
+            fallbackNote: fb.fallbackNote,
+            sideNote: finalKey === 'noodle_balls' ? '' : RICE_NOTE,
+            carryObj: carryObj,
+            fromDinnerQueue: fromDinnerQueue,
+            ok: res.ok
+          };
+        }
+
+        // 2. SNACK
+        if (rec.eaten.snack) {
+          dayPlan.snack = rec.eaten.snack;
+        } else {
+          const isMonThu = (dow === 1 || dow === 4);
+          const ballsAvail = hasEnoughStock(simInv, 'snack_balls');
+          const sausAvail = hasEnoughStock(simInv, 'snack_sausages');
+          const autoCount = simState.autoSnackByWeek[weekMon] || 0;
+          const canAutoReplace = !isPast && !isMonThu && (dow === 2 || dow === 5) && autoCount < 2 && isBallsClearlySurplus(simInv, cur);
+
+          let choice = rec.snackChoice;
+          let autoSuggested = false;
+
+          if (!choice) {
+            if (isMonThu) {
+              choice = ballsAvail ? 'balls' : (sausAvail ? 'sausages' : 'sandwich');
+            } else if (canAutoReplace && ballsAvail) {
+              choice = 'balls';
+              autoSuggested = true;
+              simState.autoSnackByWeek[weekMon] = autoCount + 1;
+            } else {
+              choice = 'sandwich';
+            }
+          }
+
+          if (choice === 'balls' || choice === 'sausages') {
+            const sKey = choice === 'balls' ? 'snack_balls' : 'snack_sausages';
+            const res = consumeFromInventory(simInv, sKey);
+            dayPlan.snack = {
+              choice: choice,
+              dishKey: sKey,
+              dishName: DISH_META[sKey].name,
+              grabText: res.grabText,
+              afterText: res.afterText,
+              autoSuggested: autoSuggested,
+              ok: res.ok
+            };
+          } else {
+            dayPlan.snack = {
+              choice: 'sandwich',
+              dishKey: null,
+              dishName: 'Sandwich + sữa đậu nành',
+              grabText: SANDWICH_TEXT,
+              afterText: 'Không trừ đồ trong tủ',
+              autoSuggested: false,
+              ok: true
+            };
+          }
+        }
+
+        // 3. DINNER
+        if (rec.eaten.dinner) {
+          dayPlan.dinner = rec.eaten.dinner;
+        } else if (rec.dinnerMode === 'out') {
+          dayPlan.dinner = {
+            mode: 'out',
+            dishName: 'Ăn ngoài',
+            grabText: EAT_OUT_TEXT,
+            afterText: 'Không trừ tủ · Phần đồ nhà tự dời sang ngày ăn nhà tiếp theo',
+            sideNote: ''
+          };
+        } else {
+          let chosenKey = null;
+          let carryObj = null;
+          let fromDinnerQueue = false;
+
+          if (!isPast && simState.pendingCarryover.length > 0) {
+            carryObj = simState.pendingCarryover.shift();
+            chosenKey = carryObj.dishKey;
+          } else {
+            chosenKey = DINNER_QUEUE[simState.dinnerIdx % DINNER_QUEUE.length];
+            if (!isPast) simState.dinnerIdx++;
+            fromDinnerQueue = true;
+          }
+
+          const fb = resolveFallbackDish(simInv, chosenKey);
+          const finalKey = fb.dishKey;
+          const res = consumeFromInventory(simInv, finalKey);
+
+          let carryText = '';
+          if (carryObj) {
+            carryText = carryObj.fromDate === cur
+              ? 'Dời từ Trưa nay'
+              : 'Dời từ ' + carryObj.fromLabel;
+          }
+
+          dayPlan.dinner = {
+            mode: 'home',
+            dishKey: finalKey,
+            dishName: DISH_META[finalKey].name,
+            grabText: res.grabText,
+            afterText: res.afterText,
+            fallbackNote: fb.fallbackNote,
+            sideNote: finalKey === 'noodle_balls' ? '' : RICE_NOTE,
+            carryObj: carryObj,
+            carryText: carryText,
+            fromDinnerQueue: fromDinnerQueue,
+            ok: res.ok
+          };
+        }
+
+        return dayPlan;
+      }
+
+      // LỖI 1 FIX: Past uneaten meals NEVER deduct from today/future simulation!
+      function buildResolvedSchedule(targetDateKey) {
+        const today = getTodayKey();
+        const mondayOfTarget = getMondayOfWeek(targetDateKey);
+        const sundayOfTarget = addDays(mondayOfTarget, 6);
+        const resolved = {};
+
+        const fulfilledSet = new Set(state.fulfilledCarryovers || []);
+        const pendingCarryover = [];
+
+        // Gather ONLY explicit unfulfilled carryovers from past days (< today)
+        Object.keys(state.days).sort().forEach(function (k) {
+          if (k >= today) return;
+          const rec = state.days[k];
+          const dow = parseDateKey(k).getDay();
+          const fixedLunch = getFixedLunchDish(dow);
+          const carryId = k + '_lunch';
+          if (fixedLunch && rec.lunchModeExplicit && rec.lunchMode === 'out' && !rec.eaten.lunch && !fulfilledSet.has(carryId)) {
+            pendingCarryover.push({
+              id: carryId,
+              dishKey: fixedLunch,
+              fromDate: k,
+              fromLabel: 'Trưa ' + DOW_SHORT[dow] + ' (' + formatShortDate(k) + ')'
+            });
+          }
+        });
+
+        // 1. Render any viewed past days (< today) independently without touching today's simInv
+        let pastCur = mondayOfTarget;
+        let pastGuard = 0;
+        while (pastCur < today && pastCur <= sundayOfTarget && pastGuard < 14) {
+          pastGuard++;
+          const throwawayInv = deepClone(state.inventory);
+          const throwawayState = {
+            dinnerIdx: state.dinnerQueueIdx,
+            pendingCarryover: [],
+            fulfilledSet: fulfilledSet,
+            autoSnackByWeek: {}
+          };
+          resolved[pastCur] = resolveSingleDay(pastCur, throwawayInv, throwawayState, true);
+          pastCur = addDays(pastCur, 1);
+        }
+
+        // 2. Simulate strictly from TODAY onward using real state.inventory & real state.dinnerQueueIdx
+        const simInv = deepClone(state.inventory);
+        const simState = {
+          dinnerIdx: state.dinnerQueueIdx,
+          pendingCarryover: pendingCarryover,
+          fulfilledSet: fulfilledSet,
+          autoSnackByWeek: {}
+        };
+
+        const endDate = sundayOfTarget > targetDateKey ? sundayOfTarget : targetDateKey;
+        const scanEnd = endDate > today ? endDate : today;
+        let cur = today;
+        let guard = 0;
+        while (cur <= scanEnd && guard < 120) {
+          guard++;
+          resolved[cur] = resolveSingleDay(cur, simInv, simState, false);
+          cur = addDays(cur, 1);
+        }
+
+        return resolved;
+      }
+
+      // LỖI 3 FIX: Count main protein meals (eaten + selected/planned home meals >= today) in a given week
+      function getWeekMainSummary(dateKey, resolved, excludeSlot) {
+        const today = getTodayKey();
+        const monday = getMondayOfWeek(dateKey);
+        const counts = { minced: 0, chicken: 0, beef: 0, ribs: 0 };
+        let eatenMain = 0;
+        let plannedHomeMain = 0;
+
+        for (let i = 0; i < 7; i++) {
+          const dk = addDays(monday, i);
+          const plan = resolved[dk];
+          if (!plan) continue;
+
+          ['lunch', 'dinner'].forEach(function (mt) {
+            if (excludeSlot && excludeSlot.dateKey === dk && excludeSlot.mealType === mt) return;
+            const recEaten = plan.rec.eaten[mt];
+            if (recEaten) {
+              if (recEaten.mode === 'home' && recEaten.dishKey && DISH_META[recEaten.dishKey] && DISH_META[recEaten.dishKey].isMain) {
+                eatenMain++;
+                counts[recEaten.dishKey]++;
+              }
+            } else if (dk >= today) {
+              const slotPlan = plan[mt];
+              if (slotPlan && slotPlan.mode === 'home' && slotPlan.dishKey && DISH_META[slotPlan.dishKey] && DISH_META[slotPlan.dishKey].isMain) {
+                plannedHomeMain++;
+                counts[slotPlan.dishKey]++;
+              }
+            }
+          });
+        }
+
+        return {
+          eatenMain: eatenMain,
+          plannedHomeMain: plannedHomeMain,
+          totalMain: eatenMain + plannedHomeMain,
+          counts: counts
+        };
+      }
+
+      function computeStatsAndWarnings() {
+        const inv = state.inventory;
+        const beefMeals = getTotalCount(inv, 'beef');
+        const mincedMeals = Math.floor(getTotalCount(inv, 'minced') / 2);
+        const chickenMeals = Math.floor(getTotalCount(inv, 'chicken') / 4);
+        const ribsMeals = Math.floor(getTotalCount(inv, 'ribs') / 5);
+        const totalMainMeals = beefMeals + mincedMeals + chickenMeals + ribsMeals;
+
+        const ballsTotal = getTotalCount(inv, 'snack_balls');
+        const sausTotal = getTotalCount(inv, 'snack_sausages');
+
+        const today = getTodayKey();
+        const weekMon = getMondayOfWeek(today);
+        const weekSun = addDays(weekMon, 6);
+        const weekEatenCounts = { minced: 0, chicken: 0, beef: 0, ribs: 0 };
+
+        (state.eatenLogs || []).forEach(function (log) {
+          if (log.date >= weekMon && log.date <= weekSun && weekEatenCounts.hasOwnProperty(log.dishKey)) {
+            weekEatenCounts[log.dishKey]++;
+          }
+        });
+
+        const totalWeekEatenMain = weekEatenCounts.minced + weekEatenCounts.chicken + weekEatenCounts.beef + weekEatenCounts.ribs;
+
+        // Also check planned + eaten in current week
+        const resolvedThisWeek = buildResolvedSchedule(weekSun);
+        const thisWeekSummary = getWeekMainSummary(today, resolvedThisWeek, null);
+
+        const warnings = [];
+
+        if (beefMeals === 0) warnings.push({ type: 'amber', text: 'Đã hết Thịt bò — Trưa Thứ 7 tự đổi sang Sườn.' });
+        else if (beefMeals === 1) warnings.push({ type: 'amber', text: 'Thịt bò sắp hết: chỉ còn 1 túi (1 bữa).' });
+
+        if (mincedMeals <= 2) warnings.push({ type: 'red', text: 'Thịt bằm sắp hết: còn ' + mincedMeals + ' bữa (' + getTotalCount(inv, 'minced') + ' vá).' });
+        if (chickenMeals <= 1) warnings.push({ type: 'red', text: 'Gà sắp hết: còn ' + chickenMeals + ' bữa (' + getTotalCount(inv, 'chicken') + ' miếng).' });
+        if (ribsMeals <= 1) warnings.push({ type: 'red', text: 'Sườn sắp hết: còn ' + ribsMeals + ' bữa (' + getTotalCount(inv, 'ribs') + ' cục).' });
+        if (ballsTotal < 12 && sausTotal < 2) warnings.push({ type: 'amber', text: 'Cá viên & xúc xích sắp hết.' });
+
+        if (totalWeekEatenMain >= WEEKLY_MAIN_CAP) {
+          warnings.push({ type: 'red', text: LIMIT_WARN_TEXT });
+        } else if (thisWeekSummary.totalMain > WEEKLY_MAIN_CAP) {
+          warnings.push({
+            type: 'amber',
+            text: 'Lịch tuần này đang có ' + thisWeekSummary.totalMain + '/8 bữa đồ nhà. Nên chọn thêm bữa tối Ăn ngoài để đủ đồ 1 tháng.'
+          });
+        }
+
+        return {
+          beefMeals: beefMeals,
+          mincedMeals: mincedMeals,
+          chickenMeals: chickenMeals,
+          ribsMeals: ribsMeals,
+          totalMainMeals: totalMainMeals,
+          ballsTotal: ballsTotal,
+          sausTotal: sausTotal,
+          weekEatenCounts: weekEatenCounts,
+          totalWeekEatenMain: totalWeekEatenMain,
+          thisWeekSummary: thisWeekSummary,
+          warnings: warnings
+        };
+      }
+
+      // Limit warning modal helpers
+      function openLimitModal(confirmLabel, onConfirm) {
+        pendingLimitAction = onConfirm;
+        document.getElementById('limitModalText').textContent = LIMIT_WARN_TEXT;
+        document.getElementById('btnConfirmLimit').textContent = confirmLabel;
+        document.getElementById('limitModal').classList.add('open');
+      }
+
+      function closeLimitModal() {
+        pendingLimitAction = null;
+        document.getElementById('limitModal').classList.remove('open');
+      }
+
+      // Actions
+      function applyMealMode(dateKey, mealType, mode) {
+        pushUndo();
+        const target = ensureDayRecord(dateKey);
+        if (mealType === 'lunch') {
+          target.lunchMode = mode;
+          target.lunchModeExplicit = true;
+        } else {
+          target.dinnerMode = mode;
+          target.dinnerModeExplicit = true;
+        }
+        saveStorage();
+        render();
+        showToast(mode === 'out' ? 'Đã chuyển sang Ăn ngoài' : 'Đã chuyển sang Ăn nhà');
+      }
+
+      function setMealMode(dateKey, mealType, mode) {
+        const rec = getDayRecord(dateKey);
+        if (rec.eaten[mealType]) return;
+        const prop = mealType === 'lunch' ? 'lunchMode' : 'dinnerMode';
+        if (rec[prop] === mode) return;
+
+        // LỖI 3 FIX: Warn BEFORE switching to Ăn nhà if the week already has >= 8 main protein meals
+        if (mode === 'home') {
+          const sunday = addDays(getMondayOfWeek(dateKey), 6);
+          const resolved = buildResolvedSchedule(sunday);
+          const weekSum = getWeekMainSummary(dateKey, resolved, { dateKey: dateKey, mealType: mealType });
+          const isWedLunch = (mealType === 'lunch' && parseDateKey(dateKey).getDay() === 3);
+          if (!isWedLunch && weekSum.totalMain >= WEEKLY_MAIN_CAP) {
+            openLimitModal('Vẫn ăn nhà', function () {
+              applyMealMode(dateKey, mealType, 'home');
+            });
+            return;
+          }
+        }
+
+        applyMealMode(dateKey, mealType, mode);
+      }
+
+      function setSnackChoice(dateKey, choice) {
+        const rec = getDayRecord(dateKey);
+        if (rec.eaten.snack) return;
+        pushUndo();
+        const target = ensureDayRecord(dateKey);
+        target.snackChoice = choice;
+        saveStorage();
+        render();
+      }
+
+      function toggleShoppingItem(key) {
+        pushUndo();
+        state.shopping[key] = !state.shopping[key];
+        saveStorage();
+        render();
+      }
+
+      function commitMarkEaten(dateKey, mealType) {
+        const resolved = buildResolvedSchedule(dateKey);
+        const dayPlan = resolved[dateKey];
+        if (!dayPlan) return;
+        const rec = getDayRecord(dateKey);
+        if (rec.eaten[mealType]) return;
+
+        pushUndo();
+        const target = ensureDayRecord(dateKey);
+
+        if (mealType === 'breakfast') {
+          target.eaten.breakfast = {
+            done: true,
+            dishName: 'Bữa sáng',
+            grabText: BREAKFAST_TEXT,
+            afterText: 'Đã ăn xong'
+          };
+          saveStorage();
+          render();
+          showToast('Đã đánh dấu xong Bữa sáng');
+          return;
+        }
+
+        if (mealType === 'snack') {
+          const plan = dayPlan.snack;
+          if (plan.dishKey) {
+            const res = consumeFromInventory(state.inventory, plan.dishKey);
+            target.eaten.snack = {
+              done: true,
+              choice: plan.choice,
+              dishKey: plan.dishKey,
+              dishName: plan.dishName,
+              grabText: res.grabText,
+              afterText: res.afterText
+            };
+            state.eatenLogs.push({ date: dateKey, mealType: 'snack', dishKey: plan.dishKey });
+            saveStorage();
+            render();
+            showToast('Đã trừ tủ: ' + plan.dishName);
+          } else {
+            target.eaten.snack = {
+              done: true,
+              choice: 'sandwich',
+              dishKey: null,
+              dishName: plan.dishName,
+              grabText: plan.grabText,
+              afterText: 'Không trừ đồ trong tủ'
+            };
+            saveStorage();
+            render();
+            showToast('Đã đánh dấu xong Bữa xế');
+          }
+          return;
+        }
+
+        const plan = dayPlan[mealType];
+        if (plan.mode === 'out') {
+          target.eaten[mealType] = {
+            done: true,
+            mode: 'out',
+            dishName: 'Ăn ngoài',
+            grabText: EAT_OUT_TEXT,
+            afterText: 'Không trừ đồ trong tủ'
+          };
+          saveStorage();
+          render();
+          showToast('Đã đánh dấu Ăn ngoài (không trừ tủ)');
+          return;
+        }
+
+        const res = consumeFromInventory(state.inventory, plan.dishKey);
+        if (plan.carryObj && plan.carryObj.id) {
+          if (state.fulfilledCarryovers.indexOf(plan.carryObj.id) === -1) {
+            state.fulfilledCarryovers.push(plan.carryObj.id);
+          }
+        } else if (plan.fromDinnerQueue) {
+          state.dinnerQueueIdx = (state.dinnerQueueIdx + 1) % DINNER_QUEUE.length;
+        }
+
+        target.eaten[mealType] = {
+          done: true,
+          mode: 'home',
+          dishKey: plan.dishKey,
+          dishName: plan.dishName,
+          grabText: res.grabText,
+          afterText: res.afterText,
+          sideNote: plan.sideNote,
+          carryText: plan.carryText || ''
+        };
+
+        state.eatenLogs.push({ date: dateKey, mealType: mealType, dishKey: plan.dishKey });
+        saveStorage();
+        render();
+        showToast('Đã trừ tủ: ' + plan.dishName);
+      }
+
+      function markEaten(dateKey, mealType) {
+        const rec = getDayRecord(dateKey);
+        if (rec.eaten[mealType]) return;
+
+        // LỖI 3 FIX: Warn BEFORE marking a 9th+ main protein meal as eaten in the same week
+        if (mealType === 'lunch' || mealType === 'dinner') {
+          const sunday = addDays(getMondayOfWeek(dateKey), 6);
+          const resolved = buildResolvedSchedule(sunday);
+          const plan = resolved[dateKey] && resolved[dateKey][mealType];
+          if (plan && plan.mode === 'home' && plan.dishKey && DISH_META[plan.dishKey] && DISH_META[plan.dishKey].isMain) {
+            const weekSum = getWeekMainSummary(dateKey, resolved, { dateKey: dateKey, mealType: mealType });
+            if (weekSum.eatenMain >= WEEKLY_MAIN_CAP) {
+              openLimitModal('Vẫn xác nhận ăn', function () {
+                commitMarkEaten(dateKey, mealType);
+              });
+              return;
+            }
+          }
+        }
+
+        commitMarkEaten(dateKey, mealType);
+      }
+
+      function handleUndo() {
+        if (undoStack.length === 0) return;
+        state = undoStack.pop();
+        saveStorage();
+        render();
+        showToast('Đã hoàn tác thao tác gần nhất');
+      }
+
+      // BỔ SUNG FIX: Reset is now undoable!
+      function handleResetConfirmed() {
+        pushUndo();
+        state = createInitialState();
+        selectedDate = getTodayKey();
+        saveStorage();
+        closeResetModal();
+        render();
+        showToast('Đã khôi phục ban đầu (có thể bấm Hoàn tác)');
+      }
+
+      function openResetModal() {
+        document.getElementById('resetModal').classList.add('open');
+      }
+
+      function closeResetModal() {
+        document.getElementById('resetModal').classList.remove('open');
+      }
+
+      // Render helpers
+      function getDayBadges(dateKey) {
+        const dow = parseDateKey(dateKey).getDay();
+        const badges = [];
+        if (dow === 2 || dow === 5 || dow === 6) {
+          badges.push({ cls: 'gym', text: '🏋️ Ngày tập gym' });
+        }
+        if (dow === 1 || dow === 4) {
+          badges.push({ cls: 'study', text: '📚 11:45 xong AIC211' });
+          badges.push({ cls: 'study', text: '🕒 14:30 xế · 15:00 MAS291' });
+        }
+        if (dow === 3) {
+          badges.push({ cls: 'study', text: '🇯🇵 Học tiếng Nhật → ăn trưa ở nhà' });
+        }
+        if (dateKey === '2027-01-06') {
+          badges.push({ cls: 'warn', text: '⏰ 19:30 học online — ăn tối sớm' });
+        }
+        return badges;
+      }
+
+      function renderWeekStrip() {
+        const weekControls = document.getElementById('weekControls');
+        if (activeTab === 'fridge') {
+          weekControls.style.display = 'none';
+          return;
+        }
+        weekControls.style.display = 'block';
+
+        const today = getTodayKey();
+        const monday = getMondayOfWeek(selectedDate);
+        const sunday = addDays(monday, 6);
+        document.getElementById('weekRangeLabel').textContent =
+          formatShortDate(monday) + ' – ' + formatShortDate(sunday);
+
+        const strip = document.getElementById('dayStrip');
+        let html = '';
+        for (let i = 0; i < 7; i++) {
+          const dk = addDays(monday, i);
+          const d = parseDateKey(dk);
+          const dow = d.getDay();
+          const isGym = (dow === 2 || dow === 5 || dow === 6);
+          const classes = ['day-pill'];
+          if (dk === today) classes.push('is-today');
+          if (dk === selectedDate) classes.push('is-selected');
+          if (isGym) classes.push('is-gym');
+
+          html += '<button type="button" class="' + classes.join(' ') + '" data-select-date="' + dk + '">' +
+            '<span class="d-dow">' + DOW_SHORT[dow] + '</span>' +
+            '<span class="d-num">' + d.getDate() + '</span>' +
+            '<span class="d-dot"></span>' +
+          '</button>';
+        }
+        strip.innerHTML = html;
+      }
+
+      function renderTodayTab() {
+        const sundayOfSelected = addDays(getMondayOfWeek(selectedDate), 6);
+        const resolved = buildResolvedSchedule(sundayOfSelected);
+        const plan = resolved[selectedDate];
+        const stats = computeStatsAndWarnings();
+        const weekSum = getWeekMainSummary(selectedDate, resolved, null);
+        const today = getTodayKey();
+        const d = parseDateKey(selectedDate);
+        const dow = d.getDay();
+        const badges = getDayBadges(selectedDate);
+
+        let html = '';
+
+        // Day header
+        html += '<section class="day-header-card">';
+        html += '<div class="day-title-row">';
+        html += '<h2 class="day-title">' + DOW_NAMES[dow] + (selectedDate === today ? ' (Hôm nay)' : '') + '</h2>';
+        html += '<span class="day-subdate">' + formatVNDate(selectedDate) + '</span>';
+        html += '</div>';
+        if (badges.length > 0) {
+          html += '<div class="badge-row">';
+          badges.forEach(function (b) {
+            html += '<span class="badge ' + b.cls + '">' + b.text + '</span>';
+          });
+          html += '</div>';
+        }
+        html += '</section>';
+
+        if (selectedDate === '2027-01-06') {
+          html += '<div class="alert-box amber"><span>⏰</span><span>Hôm nay 19:30 có học online — nhớ nấu và ăn tối sớm nhé!</span></div>';
+        }
+
+        if (stats.warnings.length > 0) {
+          const w = stats.warnings[0];
+          html += '<div class="alert-box ' + w.type + '"><span>⚠️</span><span>' + w.text + '</span></div>';
+        }
+
+        // 1. SÁNG
+        const bDone = !!plan.rec.eaten.breakfast;
+        html += '<article class="meal-card ' + (bDone ? 'eaten' : '') + '">';
+        html += '<div class="meal-top"><span class="meal-tag">1. Bữa Sáng (cố định)</span></div>';
+        html += '<div class="fridge-grab fixed-box">' + BREAKFAST_TEXT + '</div>';
+        html += '<button type="button" class="eat-btn ' + (bDone ? 'done' : '') + '" data-eat="breakfast"' + (bDone ? ' disabled' : '') + '>' +
+          (bDone ? '✓ Đã ăn sáng' : '✓ Đã ăn') + '</button>';
+        html += '</article>';
+
+        // 2. TRƯA
+        const lPlan = plan.lunch;
+        const lDone = !!plan.rec.eaten.lunch;
+        const lMode = lPlan.mode;
+        html += '<article class="meal-card ' + (lDone ? 'eaten' : '') + '">';
+        html += '<div class="meal-top">';
+        html += '<span class="meal-tag">2. Bữa Trưa</span>';
+        if (dow === 1 || dow === 4) {
+          html += '<span class="meal-time-note">11:45 xong AIC211</span>';
+        } else if (lPlan.carryObj) {
+          html += '<span class="meal-carry-badge">Dời từ ' + lPlan.carryObj.fromLabel + '</span>';
+        }
+        html += '</div>';
+
+        html += '<div class="mode-switch">';
+        html += '<button type="button" class="mode-btn ' + (lMode === 'home' ? 'active-home' : '') + '" data-mode-meal="lunch" data-mode="home"' + (lDone ? ' disabled' : '') + '>🏠 Ăn nhà</button>';
+        html += '<button type="button" class="mode-btn ' + (lMode === 'out' ? 'active-out' : '') + '" data-mode-meal="lunch" data-mode="out"' + (lDone ? ' disabled' : '') + '>🍜 Ăn ngoài</button>';
+        html += '</div>';
+
+        html += '<div class="dish-title">TRƯA: ' + lPlan.dishName + '</div>';
+        html += '<div class="fridge-grab ' + (lMode === 'out' ? 'out-box' : '') + '">' + lPlan.grabText + '</div>';
+        if (lPlan.fallbackNote) {
+          html += '<div class="side-note" style="color:var(--amber);font-weight:800;">• ' + lPlan.fallbackNote + '</div>';
+        }
+        if (lPlan.afterText) {
+          html += '<div class="after-note">' + lPlan.afterText + '</div>';
+        }
+        if (lPlan.sideNote) {
+          html += '<div class="side-note">' + lPlan.sideNote + '</div>';
+        }
+        html += '<button type="button" class="eat-btn ' + (lDone ? 'done' : '') + '" data-eat="lunch"' + (lDone ? ' disabled' : '') + '>' +
+          (lDone ? '✓ Đã ăn trưa' : '✓ Đã ăn') + '</button>';
+        html += '</article>';
+
+        // 3. XẾ
+        const sPlan = plan.snack;
+        const sDone = !!plan.rec.eaten.snack;
+        const isMonThu = (dow === 1 || dow === 4);
+        html += '<article class="meal-card ' + (sDone ? 'eaten' : '') + '">';
+        html += '<div class="meal-top">';
+        html += '<span class="meal-tag">3. Bữa Xế</span>';
+        if (isMonThu) {
+          html += '<span class="meal-time-note">14:30 (trước MAS291)</span>';
+        } else if (sPlan.autoSuggested) {
+          html += '<span class="meal-carry-badge">Cá viên còn dư</span>';
+        }
+        html += '</div>';
+
+        html += '<div class="snack-switch">';
+        html += '<button type="button" class="snack-chip ' + (sPlan.choice === 'balls' ? 'active' : '') + '" data-snack="balls"' + (sDone ? ' disabled' : '') + '>10 cá viên</button>';
+        html += '<button type="button" class="snack-chip ' + (sPlan.choice === 'sausages' ? 'active' : '') + '" data-snack="sausages"' + (sDone ? ' disabled' : '') + '>2 xúc xích</button>';
+        if (!isMonThu) {
+          html += '<button type="button" class="snack-chip ' + (sPlan.choice === 'sandwich' ? 'active' : '') + '" data-snack="sandwich"' + (sDone ? ' disabled' : '') + '>Sandwich</button>';
+        }
+        html += '</div>';
+
+        html += '<div class="dish-title">XẾ: ' + sPlan.dishName + '</div>';
+        html += '<div class="fridge-grab ' + (sPlan.choice === 'sandwich' ? 'fixed-box' : '') + '">' + sPlan.grabText + '</div>';
+        if (sPlan.afterText) {
+          html += '<div class="after-note">' + sPlan.afterText + '</div>';
+        }
+        html += '<button type="button" class="eat-btn ' + (sDone ? 'done' : '') + '" data-eat="snack"' + (sDone ? ' disabled' : '') + '>' +
+          (sDone ? '✓ Đã ăn xế' : '✓ Đã ăn') + '</button>';
+        html += '</article>';
+
+        // 4. TỐI
+        const dPlan = plan.dinner;
+        const dDone = !!plan.rec.eaten.dinner;
+        const dMode = dPlan.mode;
+        html += '<article class="meal-card ' + (dDone ? 'eaten' : '') + '">';
+        html += '<div class="meal-top">';
+        html += '<span class="meal-tag">4. Bữa Tối</span>';
+        if (dPlan.carryText) {
+          html += '<span class="meal-carry-badge">' + dPlan.carryText + '</span>';
+        } else if (selectedDate === '2027-01-06') {
+          html += '<span class="meal-carry-badge">Ăn sớm trước 19:30</span>';
+        }
+        html += '</div>';
+
+        html += '<div class="mode-switch">';
+        html += '<button type="button" class="mode-btn ' + (dMode === 'home' ? 'active-home' : '') + '" data-mode-meal="dinner" data-mode="home"' + (dDone ? ' disabled' : '') + '>🏠 Ăn nhà</button>';
+        html += '<button type="button" class="mode-btn ' + (dMode === 'out' ? 'active-out' : '') + '" data-mode-meal="dinner" data-mode="out"' + (dDone ? ' disabled' : '') + '>🍜 Ăn ngoài</button>';
+        html += '</div>';
+
+        html += '<div class="dish-title">TỐI: ' + dPlan.dishName + '</div>';
+        html += '<div class="fridge-grab ' + (dMode === 'out' ? 'out-box' : '') + '">' + dPlan.grabText + '</div>';
+        if (dPlan.fallbackNote) {
+          html += '<div class="side-note" style="color:var(--amber);font-weight:800;">• ' + dPlan.fallbackNote + '</div>';
+        }
+        if (dPlan.afterText) {
+          html += '<div class="after-note">' + dPlan.afterText + '</div>';
+        }
+        if (dPlan.sideNote) {
+          html += '<div class="side-note">' + dPlan.sideNote + '</div>';
+        }
+        if (!dDone && dMode === 'home' && weekSum.eatenMain >= WEEKLY_MAIN_CAP) {
+          html += '<div class="inline-warn">⚠️ ' + LIMIT_WARN_TEXT + '</div>';
+        }
+        html += '<button type="button" class="eat-btn ' + (dDone ? 'done' : '') + '" data-eat="dinner"' + (dDone ? ' disabled' : '') + '>' +
+          (dDone ? '✓ Đã ăn tối' : '✓ Đã ăn') + '</button>';
+        html += '</article>';
+
+        return html;
+      }
+
+      function renderWeekTab() {
+        const monday = getMondayOfWeek(selectedDate);
+        const sunday = addDays(monday, 6);
+        const resolved = buildResolvedSchedule(sunday);
+        const weekSum = getWeekMainSummary(selectedDate, resolved, null);
+        const today = getTodayKey();
+
+        let html = '';
+        html += '<div class="week-summary-bar">';
+        html += '<span>Đạm chính tuần này (tối đa 8)</span>';
+        html += '<span class="fridge-total ' + (weekSum.totalMain > WEEKLY_MAIN_CAP ? 'low' : '') + '">Đã ăn ' + weekSum.eatenMain + ' · Chọn ' + weekSum.totalMain + '/8</span>';
+        html += '</div>';
+
+        for (let i = 0; i < 7; i++) {
+          const dk = addDays(monday, i);
+          const plan = resolved[dk];
+          const dow = parseDateKey(dk).getDay();
+          const isToday = dk === today;
+          const isGym = (dow === 2 || dow === 5 || dow === 6);
+
+          html += '<div class="week-card ' + (isToday ? 'today-card' : '') + '" data-open-day="' + dk + '">';
+          html += '<div class="week-card-head">';
+          html += '<span class="week-card-day">' + DOW_NAMES[dow] + ' · ' + formatShortDate(dk) + (isToday ? ' (Hôm nay)' : '') + '</span>';
+          if (isGym) html += '<span class="badge gym">🏋️ Gym</span>';
+          else if (dk === '2027-01-06') html += '<span class="badge warn">⏰ 19:30 online</span>';
+          html += '</div>';
+
+          const lDone = !!plan.rec.eaten.lunch;
+          const lCls = lDone ? 'done-text' : (plan.lunch.mode === 'out' ? 'out-text' : '');
+          html += '<div class="week-meal-line"><span class="week-meal-label">Trưa:</span><span class="week-meal-val ' + lCls + '">' +
+            (lDone ? '✓ ' : '') + plan.lunch.dishName + '</span></div>';
+
+          const sDone = !!plan.rec.eaten.snack;
+          html += '<div class="week-meal-line"><span class="week-meal-label">Xế:</span><span class="week-meal-val ' + (sDone ? 'done-text' : '') + '">' +
+            (sDone ? '✓ ' : '') + plan.snack.dishName + '</span></div>';
+
+          const dDone = !!plan.rec.eaten.dinner;
+          const dCls = dDone ? 'done-text' : (plan.dinner.mode === 'out' ? 'out-text' : '');
+          const carrySuffix = plan.dinner.carryText ? ' (' + plan.dinner.carryText + ')' : '';
+          html += '<div class="week-meal-line"><span class="week-meal-label">Tối:</span><span class="week-meal-val ' + dCls + '">' +
+            (dDone ? '✓ ' : '') + plan.dinner.dishName + carrySuffix + '</span></div>';
+
+          html += '</div>';
+        }
+        return html;
+      }
+
+      function renderBagList(title, items, maxPerBag, unit, mealsLeft) {
+        let foundActive = false;
+        let html = '<section class="fridge-section">';
+        html += '<div class="fridge-head">';
+        html += '<span class="fridge-name">' + title + '</span>';
+        html += '<span class="fridge-total ' + (mealsLeft <= 1 ? 'low' : '') + '">Còn ' + mealsLeft + ' bữa</span>';
+        html += '</div>';
+
+        items.forEach(function (val, idx) {
+          let tag = '';
+          if (val === 0) {
+            tag = '<span class="bag-tag-empty">Đã hết</span>';
+          } else if (!foundActive) {
+            foundActive = true;
+            tag = '<span class="bag-tag-active">Đang dùng</span>';
+          }
+          const pct = Math.round((val / maxPerBag) * 100);
+          html += '<div class="bag-row">';
+          html += '<div class="bag-info"><span>' + (title === 'Thịt bò' ? 'Túi ' : 'Bịch ') + (idx + 1) + tag + '</span><span>' + val + ' / ' + maxPerBag + ' ' + unit + '</span></div>';
+          html += '<div class="bar-track"><div class="bar-fill ' + (pct <= 25 ? 'low' : '') + '" style="width:' + pct + '%"></div></div>';
+          html += '</div>';
+        });
+
+        html += '</section>';
+        return html;
+      }
+
+      function renderFridgeTab() {
+        const inv = state.inventory;
+        const stats = computeStatsAndWarnings();
+        let html = '';
+
+        if (stats.warnings.length > 0) {
+          stats.warnings.forEach(function (w) {
+            html += '<div class="alert-box ' + w.type + '"><span>⚠️</span><span>' + w.text + '</span></div>';
+          });
+        } else {
+          html += '<div class="alert-box" style="background:var(--green-bg);color:var(--green);border-color:#86efac;"><span>✅</span><span>Đồ trong tủ đang đủ tốt — còn tổng ' + stats.totalMainMeals + ' bữa đạm chính.</span></div>';
+        }
+
+        // Weekly goal tracker
+        html += '<section class="fridge-section">';
+        html += '<div class="fridge-head"><span class="fridge-name">Mục tiêu tuần này</span><span class="fridge-total ' + (stats.totalWeekEatenMain >= WEEKLY_MAIN_CAP ? 'low' : '') + '">Đã ăn ' + stats.totalWeekEatenMain + ' / 8 bữa</span></div>';
+        html += '<div class="goal-grid">';
+        Object.keys(WEEKLY_GOALS).forEach(function (k) {
+          const g = WEEKLY_GOALS[k];
+          const cur = stats.weekEatenCounts[k] || 0;
+          html += '<div class="goal-item">';
+          html += '<div class="goal-name">' + g.label + ' (' + g.desc + ')</div>';
+          html += '<div class="goal-num ' + (cur > g.target ? 'over' : '') + '">' + cur + ' / ' + g.target + ' bữa</div>';
+          html += '</div>';
+        });
+        html += '</div></section>';
+
+        // Individual items
+        html += renderBagList('Thịt bò', inv.beef, 1, 'túi', stats.beefMeals);
+        html += renderBagList('Thịt bằm', inv.minced, 8, 'vá lớn', stats.mincedMeals);
+        html += renderBagList('Gà', inv.chicken, 16, 'miếng', stats.chickenMeals);
+        html += renderBagList('Sườn', inv.ribs, 10, 'cục', stats.ribsMeals);
+
+        // Combo bags
+        const maxBalls = [30, 30, 82];
+        const maxSaus = [4, 4, 2];
+        let activeComboFound = false;
+
+        html += '<section class="fridge-section">';
+        html += '<div class="fridge-head">';
+        html += '<span class="fridge-name">Cá viên + Xúc xích</span>';
+        html += '<span class="fridge-total">' + stats.ballsTotal + ' viên · ' + stats.sausTotal + ' XX</span>';
+        html += '</div>';
+
+        inv.combo.forEach(function (bag, idx) {
+          const empty = bag.balls === 0 && bag.sausages === 0;
+          let tag = '';
+          if (empty) {
+            tag = '<span class="bag-tag-empty">Đã hết</span>';
+          } else if (!activeComboFound) {
+            activeComboFound = true;
+            tag = '<span class="bag-tag-active">Đang mở</span>';
+          }
+          const pct = Math.round(((bag.balls + bag.sausages * 5) / (maxBalls[idx] + maxSaus[idx] * 5)) * 100);
+          html += '<div class="bag-row">';
+          html += '<div class="bag-info"><span>Bịch ' + (idx + 1) + tag + '</span><span>' + bag.balls + ' viên · ' + bag.sausages + ' xúc xích</span></div>';
+          html += '<div class="bar-track"><div class="bar-fill ' + (pct <= 25 ? 'low' : '') + '" style="width:' + pct + '%"></div></div>';
+          html += '</div>';
+        });
+        html += '</section>';
+
+        // BỔ SUNG: Simple shopping list
+        html += '<section class="fridge-section">';
+        html += '<div class="fridge-head"><span class="fridge-name">Mua bổ sung</span><span class="day-subdate">Bấm để đánh dấu cần mua</span></div>';
+        html += '<div class="shop-grid">';
+        SHOPPING_ITEMS.forEach(function (item) {
+          const need = !!(state.shopping && state.shopping[item.key]);
+          html += '<button type="button" class="shop-chip ' + (need ? 'need' : '') + '" data-shop="' + item.key + '">' +
+            (need ? '🛒 ' : '') + item.label + '</button>';
+        });
+        html += '</div></section>';
+
+        return html;
+      }
+
+      function render() {
+        document.getElementById('btnUndo').disabled = undoStack.length === 0;
+
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTab);
+        });
+
+        renderWeekStrip();
+
+        const main = document.getElementById('mainContent');
+        if (activeTab === 'today') {
+          main.innerHTML = renderTodayTab();
+        } else if (activeTab === 'week') {
+          main.innerHTML = renderWeekTab();
+        } else {
+          main.innerHTML = renderFridgeTab();
+        }
+      }
+
+      // Event wiring
+      document.getElementById('btnUndo').addEventListener('click', handleUndo);
+      document.getElementById('btnReset').addEventListener('click', openResetModal);
+      document.getElementById('btnCancelReset').addEventListener('click', closeResetModal);
+      document.getElementById('btnConfirmReset').addEventListener('click', handleResetConfirmed);
+      document.getElementById('resetModal').addEventListener('click', function (e) {
+        if (e.target.id === 'resetModal') closeResetModal();
+      });
+
+      document.getElementById('btnCancelLimit').addEventListener('click', closeLimitModal);
+      document.getElementById('btnConfirmLimit').addEventListener('click', function () {
+        const fn = pendingLimitAction;
+        closeLimitModal();
+        if (typeof fn === 'function') fn();
+      });
+      document.getElementById('limitModal').addEventListener('click', function (e) {
+        if (e.target.id === 'limitModal') closeLimitModal();
+      });
+
+      document.getElementById('btnPrevWeek').addEventListener('click', function () {
+        selectedDate = addDays(selectedDate, -7);
+        render();
+      });
+
+      document.getElementById('btnNextWeek').addEventListener('click', function () {
+        selectedDate = addDays(selectedDate, 7);
+        render();
+      });
+
+      document.getElementById('btnTodayJump').addEventListener('click', function () {
+        selectedDate = getTodayKey();
+        if (activeTab === 'fridge') activeTab = 'today';
+        render();
+      });
+
+      document.getElementById('dayStrip').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-select-date]');
+        if (!btn) return;
+        selectedDate = btn.getAttribute('data-select-date');
+        render();
+      });
+
+      document.querySelector('.bottom-nav').addEventListener('click', function (e) {
+        const btn = e.target.closest('.nav-btn');
+        if (!btn) return;
+        activeTab = btn.getAttribute('data-tab');
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+
+      document.getElementById('mainContent').addEventListener('click', function (e) {
+        const modeBtn = e.target.closest('[data-mode-meal]');
+        if (modeBtn) {
+          setMealMode(selectedDate, modeBtn.getAttribute('data-mode-meal'), modeBtn.getAttribute('data-mode'));
+          return;
+        }
+
+        const snackBtn = e.target.closest('[data-snack]');
+        if (snackBtn) {
+          setSnackChoice(selectedDate, snackBtn.getAttribute('data-snack'));
+          return;
+        }
+
+        const eatBtn = e.target.closest('[data-eat]');
+        if (eatBtn) {
+          markEaten(selectedDate, eatBtn.getAttribute('data-eat'));
+          return;
+        }
+
+        const shopBtn = e.target.closest('[data-shop]');
+        if (shopBtn) {
+          toggleShoppingItem(shopBtn.getAttribute('data-shop'));
+          return;
+        }
+
+        const openDay = e.target.closest('[data-open-day]');
+        if (openDay) {
+          selectedDate = openDay.getAttribute('data-open-day');
+          activeTab = 'today';
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      });
+
+      loadStorage();
+      render();
+    })();
+  </script>
+</body>
+</html>
